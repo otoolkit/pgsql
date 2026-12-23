@@ -31,6 +31,8 @@ locks      锁等待与长事务
 replication 复制与槽位
 backup     逻辑备份
 perf       性能与空间
+ops       工具箱只读巡检命令
+related   OToolkit 生态联动
 EOF
   return 0
 }
@@ -73,8 +75,24 @@ SELECT relname, n_live_tup, n_dead_tup FROM pg_stat_user_tables ORDER BY n_dead_
 SELECT indexrelname, idx_scan FROM pg_stat_user_indexes ORDER BY idx_scan;
 EOF
       ;;
+    ops)
+      cat <<'EOF'
+pgsqltoolbox status --json
+pgsqltoolbox databases --json
+pgsqltoolbox activity --json
+pgsqltoolbox locks --json
+pgsqltoolbox replication --json
+pgsqltoolbox slots --json
+EOF
+      ;;
+    related)
+      cat <<'EOF'
+pgsqltoolbox related --json
+pgsqltoolbox related
+EOF
+      ;;
     *)
-      pgsql_suggest_action "$__topic" sql locks replication backup perf
+      pgsql_suggest_action "$__topic" sql locks replication backup perf ops related
       return "$SK_USAGE"
       ;;
   esac

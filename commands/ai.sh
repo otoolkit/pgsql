@@ -57,6 +57,13 @@ ai_recipes() {
 连通性探测	pgsqltoolbox ping -i prod-pgsql	缺少客户端或实例返回 3
 实例校验	pgsqltoolbox instance validate prod-pgsql	检查必填字段与端口
 离线速查	pgsqltoolbox cheat show locks	输出锁等待排查 SQL
+状态总览	pgsqltoolbox status --json	版本/角色/连接数
+库表清单	pgsqltoolbox databases --json / tables --json	库大小与表规模
+会话排查	pgsqltoolbox activity --json / activity --full --json	--full 自动脱敏 SQL
+锁等待	pgsqltoolbox locks --json	等待锁的会话
+复制状态	pgsqltoolbox replication --json / slots --json	复制延迟与槽位
+参数查询	pgsqltoolbox settings max_connections --json	pg_settings 过滤
+生态联动	pgsqltoolbox related --json	mysql/redis/linux/prometheus/deps
 EOF
   return 0
 }

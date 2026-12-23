@@ -28,6 +28,7 @@ if ! load_shellkit "$PGTB_ROOT" "$PGTB_HOME"; then
 fi
 
 . "$PGTB_ROOT/lib/pgsql.sh"
+. "$PGTB_ROOT/lib/pgsql_query.sh"
 . "$PGTB_ROOT/lib/registry.sh"
 
 if ! declare -F _t >/dev/null 2>&1; then
