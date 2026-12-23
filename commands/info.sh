@@ -9,8 +9,8 @@ cmd_info() {
   cli_opts "$@" || return $?
   app_conf_load || return $?
   [ -n "$__inst" ] || __inst=$(pgsql_instance_current 2>/dev/null || true)
-  __ver=$(tr -d '[:space:]' <"$APP_ROOT/VERSION" 2>/dev/null || printf 'dev')
-  __sk=$(tr -d '[:space:]' <"${SHELLKIT_ROOT:-$APP_ROOT/vendor/shellkit}/VERSION" 2>/dev/null || printf 'dev')
+  __ver=$(tr -d '[:space:]' <"${PGTB_ROOT:-$APP_ROOT}/VERSION" 2>/dev/null || printf 'dev')
+  __sk=$(tr -d '[:space:]' <"${SHELLKIT_ROOT:-${PGTB_ROOT:-$APP_ROOT}/vendor/shellkit}/VERSION" 2>/dev/null || printf 'dev')
   printf 'toolbox: %s\n' "pgsqltoolbox"
   printf 'version: %s (api v%s, shellkit %s)\n' "$__ver" "$PGTB_API_VERSION" "$__sk"
   printf 'host: %s\n' "$(pgsql_distro 2>/dev/null || printf '?')"
