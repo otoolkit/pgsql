@@ -108,3 +108,55 @@ pgsql_identifier_ok() {
   case "${1:-}" in '' | *[!A-Za-z0-9_.-]*) return 1 ;; esac
   return 0
 }
+
+pgsql_sha256_file() {
+  local __f=${1:-}
+  [ -r "$__f" ] || return 1
+  if command -v sha256sum >/dev/null 2>&1; then sha256sum "$__f" | awk '{print $1}';   elif command -v shasum >/dev/null 2>&1; then shasum -a 256 "$__f" | awk '{print $1}'; else return 1; fi
+}
+
+pgsql_backup_manifest_get() {
+  local __dir=${1:-} __key=${2:-}
+  [ -r "$__dir/manifest.json" ] || return 1
+  sed -n 's/.*"'"$__key"'":"\([^"]*\)".*/\1/p' "$__dir/manifest.json" | awk 'NR==1'
+}
+
+pgsql_backup_verify() {
+  local __dir=${1:-} __expect="" __actual=""
+  if [ -z "$__dir" ] || [ ! -d "$__dir" ]; then log_error "备份目录不存在: ${__dir:-<empty>}"; return 3; fi
+  if [ ! -r "$__dir/manifest.json" ] || [ ! -r "$__dir/dump.sql" ]; then
+    log_error "备份缺少 manifest.json 或 dump.sql: $__dir"; return 3
+  fi
+  __expect=$(pgsql_backup_manifest_get "$__dir" sha256) || __expect=""
+  if [ -z "$__expect" ]; then log_error "备份 manifest 缺少 sha256: $__dir"; return 5; fi
+  __actual=$(pgsql_sha256_file "$__dir/dump.sql") || { log_error "缺少 sha256 工具"; return 3; }
+  if [ "$__actual" != "$__expect" ]; then log_error "备份 sha256 不匹配: 期望 $__expect 实际 $__actual"; return 5; fi
+  return 0
+}
+
+pgsql_run_sql_file() {
+  local __file=${1:-} __bin="" __rc=0 __host="" __port="" __user="" __db="" __cred="" __tls=""
+  local -a __a=()
+  [ -r "$__file" ] || { log_error "SQL 文件不可读: $__file"; return "$SK_PRECOND"; }
+  __bin=$(pgsql_which "$(pgsql_conf PGTB_CLIENT psql)") || { log_error "缺少客户端: $(pgsql_conf PGTB_CLIENT psql)"; return "$SK_PRECOND"; }
+  __host=${PGTB_I_HOST:-127.0.0.1}
+  __port=${PGTB_I_PORT:-5432}
+  __user=${PGTB_I_USER:-}
+  __db=${PGTB_I_DB:-}
+  __cred=${PGTB_I_CRED:-}
+  __tls=${PGTB_I_TLS:-}
+  if [ -n "$__cred" ] && [ ! -r "$__cred" ]; then log_error "凭证文件不可读: $__cred"; return "$SK_PRECOND"; fi
+  __a[0]="-h"; __a[1]="$__host"; __a[2]="-p"; __a[3]="$__port"
+  if [ -n "$__user" ]; then __a[${#__a[@]}]="-U"; __a[${#__a[@]}]="$__user"; fi
+  if [ -n "$__db" ]; then __a[${#__a[@]}]="-d"; __a[${#__a[@]}]="$__db"; fi
+  __a[${#__a[@]}]="-w"; __a[${#__a[@]}]="-v"; __a[${#__a[@]}]="ON_ERROR_STOP=1"
+  __a[${#__a[@]}]="-f"; __a[${#__a[@]}]="$__file"
+  (
+    export PGCONNECT_TIMEOUT="${PGTB_CONNECT_TIMEOUT:-5}"
+    if [ -n "$__cred" ]; then export PGPASSFILE="$__cred"; fi
+    if [ -n "$__tls" ]; then export PGSSLMODE="$__tls"; fi
+    run_timeout "${PGTB_RESTORE_TIMEOUT:-3600}" "$__bin" ${__a[@]+"${__a[@]}"} </dev/null >/dev/null 2>&1
+  ) || __rc=$?
+  if [ "$__rc" -ne 0 ]; then log_error "PostgreSQL 恢复执行失败（rc=$__rc）"; return "$SK_NET"; fi
+  return 0
+}

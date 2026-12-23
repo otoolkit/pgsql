@@ -64,6 +64,12 @@ ai_recipes() {
 复制状态	pgsqltoolbox replication --json / slots --json	复制延迟与槽位
 参数查询	pgsqltoolbox settings max_connections --json	pg_settings 过滤
 生态联动	pgsqltoolbox related --json	mysql/redis/linux/prometheus/deps
+WAL 状态	pgsqltoolbox wal --json	WAL 位点与归档配置
+VACUUM 状态	pgsqltoolbox vacuum --json	死元组与 vacuum 时间
+角色审计	pgsqltoolbox roles --json	角色属性，不读口令哈希
+逻辑备份	pgsqltoolbox backup create	pg_dump + manifest + sha256
+备份校验	pgsqltoolbox backup verify DIR	sha256 与 manifest 校验
+恢复保护	pgsqltoolbox restore DIR --apply --yes	默认演练；生产需 --confirm-production
 EOF
   return 0
 }

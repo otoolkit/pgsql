@@ -4,7 +4,7 @@
 
 离线可用、可交互、可扩展的 PostgreSQL 运维工具箱。
 
-> 当前版本 **0.2.0**：新增 psql 查询封装与只读领域命令（status/databases/tables/activity/locks/replication/slots/settings）及 OToolkit 生态联动。
+> 当前版本 **0.3.0**：在 0.2.0 诊断能力基础上新增 WAL/vacuum/角色审计、pg_dump 逻辑备份（manifest+sha256）与恢复演练/执行保护。
 
 > 统一官网：[OToolkit 工具箱矩阵](https://otoolkit.github.io/toolboxes/) · 人工使用：[离线使用指南](https://otoolkit.github.io/usage/) · 可选 AI：[AI 使用指南](https://otoolkit.github.io/ai-guide/) / [llms.txt](https://otoolkit.github.io/llms.txt) · 所属组织：[OToolkit](https://github.com/otoolkit)
 
@@ -33,6 +33,13 @@
     ./bin/pgsqltoolbox settings max_connections --json
     ./bin/pgsqltoolbox related --json
 
+    ./bin/pgsqltoolbox wal --json
+    ./bin/pgsqltoolbox vacuum --json
+    ./bin/pgsqltoolbox roles --json
+    ./bin/pgsqltoolbox backup create
+    ./bin/pgsqltoolbox backup verify DIR
+    ./bin/pgsqltoolbox restore DIR --apply --yes
+
 ## 命令
 
 | 命令 | 说明 |
@@ -55,6 +62,11 @@
 | `slots [-i NAME] [--json]` | 查看复制槽 |
 | `settings [PATTERN] [--limit N] [--json]` | 查看 pg_settings（模式过滤） |
 | `related [--json]` | OToolkit 生态相关工具箱与联动提示 |
+| `wal [-i NAME] [--json]` | WAL 位点与归档配置 |
+| `vacuum [--limit N] [--json]` | 表死元组与 vacuum 状态 |
+| `roles [--json]` | 角色与权限属性（不读取口令哈希） |
+| `backup [create\|list\|verify DIR]` | pg_dump 逻辑备份（manifest + sha256） |
+| `restore DIR [--apply --yes]` | 恢复演练/落盘（生产需 --confirm-production NAME） |
 | `extend` | 扩展管理（list/path/new/doc） |
 | `embed` | 嵌出基础库到其他工程（to DIR / api） |
 | `api` | 打印公开 API |
@@ -65,6 +77,7 @@
 - 凭证只通过 `PGPASSFILE` 环境变量指向实例配置的凭证文件，不出现在命令行参数或日志中；`tls_mode` 映射为 `PGSSLMODE`。
 - 库名/变量模式做字符校验，防止 SQL 注入；`activity` 默认不查 SQL 文本，`--full` 输出前自动脱敏 password/token/secret 字面量。
 - 外部客户端查找顺序：`$OTOOLKIT_DEPS_DIR/bin` → `<home>/deps/bin` → `PGTB_DEPS_DIR/bin` → `PATH`。
+- `backup` 通过 `pg_dump` 生成 plain SQL + manifest + sha256；`restore` 默认演练，落盘需 `--apply --yes`，生产实例（PGTB_ENV=production/prod/online）还需 `--confirm-production NAME`，执行前校验备份完整性。
 
 ## 与 OToolkit 生态联动
 
@@ -77,7 +90,9 @@
 1. 实例体检：`status --json` + `databases --json` + `tables --json --limit 20` 快速了解版本、角色与库表规模。
 2. 故障排查：`activity --json` 查看长会话（必要时 `--full` 脱敏查看 SQL），`locks --json` 定位锁等待。
 3. 复制巡检：`replication --json` 看延迟，`slots --json` 找失活槽位；`settings max_connections` 核对关键参数。
-4. 生态联动：`related --json` 输出建议配合的 mysql/redis/linux/prometheus/deps。
+4. 容量与安全：`wal --json`、`vacuum --json` 查看 WAL 与死元组；`roles --json` 审计角色属性。
+5. 备份恢复：`backup create` → `backup verify DIR` → `restore DIR --apply --yes`（生产加 `--confirm-production`）。
+6. 生态联动：`related --json` 输出建议配合的 mysql/redis/linux/prometheus/deps。
 
 ## 实例配置
 
