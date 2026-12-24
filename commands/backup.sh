@@ -29,7 +29,7 @@ cmd_backup() {
       ) || __rc=$?
       if [ "$__rc" -ne 0 ] || [ ! -s "$__bk/dump.sql" ]; then
         rm -rf "$__bk"
-        log_error "pg_dump 失败（rc=$__rc）"
+        log_error "pg_dump 失败（rc=${__rc}）"
         return "$SK_ERR"
       fi
       __sha=$(pgsql_sha256_file "$__bk/dump.sql") || { rm -rf "$__bk"; log_error "缺少 sha256 工具"; return "$SK_PRECOND"; }

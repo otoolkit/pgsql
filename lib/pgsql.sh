@@ -618,5 +618,5 @@ pgsql_ping_instance() {
     ( export PGCONNECT_TIMEOUT=5; run_timeout 5 "$__b" ${__a[@]+"${__a[@]}"} </dev/null >/dev/null 2>&1 ) || __rc=$?
   fi
   if [ "$__rc" -eq 0 ]; then log_ok "PostgreSQL 连接正常: $__n"; return 0; fi
-  log_error "PostgreSQL 连接失败: $__n（rc=$__rc）"; return "$SK_NET"
+  log_error "PostgreSQL 连接失败: ${__n}（rc=${__rc}）"; return "$SK_NET"
 }

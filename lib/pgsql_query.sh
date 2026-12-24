@@ -63,7 +63,7 @@ pgsql_query() {
     run_timeout "${PGTB_QUERY_TIMEOUT:-15}" "$__bin" ${__a[@]+"${__a[@]}"} </dev/null 2>/dev/null
   ) || __rc=$?
   if [ "$__rc" -ne 0 ]; then
-    log_error "PostgreSQL 查询失败（rc=$__rc）"
+    log_error "PostgreSQL 查询失败（rc=${__rc}）"
     return "$SK_NET"
   fi
   printf '%s\n' "$__out"
@@ -157,6 +157,6 @@ pgsql_run_sql_file() {
     if [ -n "$__tls" ]; then export PGSSLMODE="$__tls"; fi
     run_timeout "${PGTB_RESTORE_TIMEOUT:-3600}" "$__bin" ${__a[@]+"${__a[@]}"} </dev/null >/dev/null 2>&1
   ) || __rc=$?
-  if [ "$__rc" -ne 0 ]; then log_error "PostgreSQL 恢复执行失败（rc=$__rc）"; return "$SK_NET"; fi
+  if [ "$__rc" -ne 0 ]; then log_error "PostgreSQL 恢复执行失败（rc=${__rc}）"; return "$SK_NET"; fi
   return 0
 }
