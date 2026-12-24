@@ -594,7 +594,7 @@ pgsql_check_end() {
 pgsql_check_summary_json() { printf '{"toolbox":"pgsqltoolbox","title":"%s","ok":%s,"warn":%s,"fail":%s,"skip":%s}\n' "$(pgsql_json_escape "${PGTB_CHK_TITLE:-}")" "${PGTB_CHK_OK:-0}" "${PGTB_CHK_WARN:-0}" "${PGTB_CHK_FAIL:-0}" "${PGTB_CHK_SKIP:-0}"; }
 # ---------- 领域专属 API ----------
 
-pgsql_client_bin() { local __b=""; __b=$(pgsql_conf PGTB_CLIENT "psql"); printf '%s\n' "$__b"; }
+pgsql_client_bin() { local __want="" __b=""; __want=$(pgsql_conf PGTB_CLIENT "psql"); __b=$(pgsql_which "$__want" 2>/dev/null) || __b="$__want"; printf '%s\n' "$__b"; }
 pgsql_client_available() { local __b=""; __b=$(pgsql_client_bin); os_has_cmd "$__b"; }
 pgsql_client_info() { local __b="" __l=""; __b=$(pgsql_client_bin); if ! os_has_cmd "$__b"; then printf 'client: %s (missing)\n' "$__b"; return 1; fi; __l=$(pgsql_tool_version "$__b"); printf 'client: %s\n' "$__l"; }
 pgsql_ping_instance() {
