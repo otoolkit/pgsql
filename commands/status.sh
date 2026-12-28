@@ -11,9 +11,7 @@ cmd_status() {
   app_conf_load || return $?
   pgsql_instance_load "$__inst" || return $?
   __out=$(pgsql_query "SELECT current_setting('server_version'), pg_is_in_recovery(), COALESCE(round(extract(epoch from now()-pg_postmaster_start_time()))::bigint,0), current_setting('max_connections'), (SELECT count(*) FROM pg_stat_activity), COALESCE(current_setting('server_encoding'),'')") || return $?
-  IFS=$'\t' read -r __ver __rec __up __max __conn __enc <<EOF
-$__out
-EOF
+  IFS=$'\037' read -r __ver __rec __up __max __conn __enc < <(printf '%s\n' "$__out" | tr $'\t' $'\037')
   case "$__rec" in t | true | on | 1) __role="standby"; __rec="true" ;; *) __role="primary"; __rec="false" ;; esac
   if [ "$__json" = "1" ]; then
     printf '{"instance":"%s","version":"%s","role":"%s","in_recovery":%s,"uptime_seconds":%s,"max_connections":%s,"connections":%s,"encoding":"%s"}\n' \

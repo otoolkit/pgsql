@@ -11,9 +11,7 @@ cmd_wal() {
   app_conf_load || return $?
   pgsql_instance_load "$__inst" || return $?
   __out=$(pgsql_query "SELECT pg_current_wal_lsn(), COALESCE(pg_walfile_name(pg_current_wal_lsn()),''), current_setting('archive_mode'), current_setting('wal_level'), current_setting('max_wal_size')") || return $?
-  IFS=$'\t' read -r __lsn __file __archive __level __max <<EOF
-$__out
-EOF
+  IFS=$'\037' read -r __lsn __file __archive __level __max < <(printf '%s\n' "$__out" | tr $'\t' $'\037')
   if [ "$__json" = "1" ]; then
     printf '{"instance":"%s","current_lsn":"%s","wal_file":"%s","archive_mode":"%s","wal_level":"%s","max_wal_size":"%s"}\n' \
       "$(pgsql_json_escape "$PGTB_I_NAME")" "$(pgsql_json_escape "$__lsn")" "$(pgsql_json_escape "$__file")" \

@@ -4,7 +4,7 @@
 
 离线可用、可交互、可扩展的 PostgreSQL 运维工具箱。
 
-> 当前版本 **0.3.0**：在 0.2.0 诊断能力基础上新增 WAL/vacuum/角色审计、pg_dump 逻辑备份（manifest+sha256）与恢复演练/执行保护。
+> 当前版本 **0.3.1**：在 0.2.0 诊断能力基础上新增 WAL/vacuum/角色审计、pg_dump 逻辑备份（manifest+sha256）与恢复演练/执行保护。
 
 > 统一官网：[OToolkit 工具箱矩阵](https://otoolkit.github.io/toolboxes/) · 人工使用：[离线使用指南](https://otoolkit.github.io/usage/) · 可选 AI：[AI 使用指南](https://otoolkit.github.io/ai-guide/) / [llms.txt](https://otoolkit.github.io/llms.txt) · 所属组织：[OToolkit](https://github.com/otoolkit)
 
